@@ -1,0 +1,13 @@
+# Secrets et fichiers locaux — ne jamais committer
+local.properties
+google-services.json
+
+# Build
+build/
+app/build/
+.gradle/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/

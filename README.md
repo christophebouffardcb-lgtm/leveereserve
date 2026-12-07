@@ -1,0 +1,63 @@
+# FieldApp — Géolocalisation des techniciens et levés de réserves
+
+Application Android (Kotlin) qui :
+
+- affiche les techniciens et les appareils sur une carte Google Maps ;
+- déclenche une **notification d'alerte** quand un technicien entre dans un rayon de 200 m autour d'un appareil dont le levé de réserves n'est pas encore fait (geofencing) ;
+- permet de mettre à jour le statut de chaque appareil : **Fait / Non fait / Devis** (stocké dans Firestore, en temps réel) ;
+- exporte le **retour des techniciens** (statuts Fait / Non fait / Devis) vers Google Drive, au format **CSV (Excel)** ou **PDF**.
+
+## Deux dossiers Google Drive
+
+| Dossier Drive | Rôle | Contenu |
+|---|---|---|
+| `DepotReserves` | **Entrée** — vous y déposez les réserves à traiter | fichiers `.csv` ou `.xlsx` |
+| `RetourTechniciens` | **Sortie** — retours des techniciens | exports `retour_techniciens_*.csv` / `.pdf` |
+
+Flux : vous déposez un fichier Excel/CSV dans `DepotReserves` → bouton **"Importer les réserves depuis Drive"** dans l'app → les appareils apparaissent sur la carte et dans la liste → les techniciens mettent à jour les statuts → bouton **Export** envoie le retour dans `RetourTechniciens`.
+
+Format du fichier déposé (ligne d'en-tête facultative) :
+
+```
+Nom;Adresse;Latitude;Longitude;Statut;Technicien;Index compteur;Date du levé;Commentaire
+Compteur A12;12 rue des Lilas;48.8566;2.3522;A_FAIRE;;;
+```
+
+Note : l'import lit les fichiers CSV et Excel (.xlsx). Un PDF déposé sert d'archive mais n'est pas relu par l'app (l'extraction de texte PDF n'est pas fiable sur mobile).
+
+## Architecture
+
+| Couche | Technologie |
+|---|---|
+| UI | Activity + RecyclerView + carte Google Maps |
+| Données appareils / statuts | Firebase Firestore (collection `appareils`) |
+| Alertes de proximité | `GeofencingClient` + `BroadcastReceiver` + notification |
+| Export Drive | Google Sign-In + API REST Drive v3 (dossiers `DepotReserves` / `RetourTechniciens`) |
+
+## Prérequis Google Cloud
+
+1. Créer un projet sur [Google Cloud Console](https://console.cloud.google.com).
+2. Activer **Maps SDK for Android**, **Drive API**, **Cloud Firestore API**.
+3. Créer une **clé API Maps** : Cloud Console > *APIs & Services > Credentials > Create credentials > API key*, puis la restreindre à *Maps SDK for Android* et ajouter le package `com.example.fieldapp` + l'empreinte SHA-1 de la clé de debug (`./gradlew signingReport`). Copier la clé dans un fichier **`local.properties`** à la racine du projet (non versionné, voir `.gitignore`) :
+   ```
+   MAPS_API_KEY=AIza...votre_cle
+   ```
+   La clé est injectée dans le manifeste au build via `manifestPlaceholders` (`app/build.gradle.kts`). Ne jamais la committer.
+4. Créer un client OAuth (type Android, avec l'empreinte SHA-1 de la clé de signature) et activer le scope `drive.file` — le scope `drive.file` donne accès uniquement aux fichiers créés/ouverts par l'app, ce qui suffit ici puisque l'app crée elle-même les deux dossiers.
+5. Télécharger `google-services.json` et le placer dans `app/`.
+
+## Données Firestore
+
+Collection `appareils`, documents :
+
+```
+nom: string, adresse: string,
+latitude: number, longitude: number,
+statut: "A_FAIRE" | "FAIT" | "NON_FAIT" | "DEVIS",
+technicien: string, indexCompteur: string,
+dateLeve: string, commentaire: string
+```
+
+## Lancement
+
+Ouvrir le projet dans Android Studio, synchroniser Gradle, puis Run sur un appareil/émulateur avec les permissions localisation accordées.
