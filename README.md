@@ -61,3 +61,15 @@ dateLeve: string, commentaire: string
 ## Lancement
 
 Ouvrir le projet dans Android Studio, synchroniser Gradle, puis Run sur un appareil/émulateur avec les permissions localisation accordées.
+
+### Versions compatibles (obligatoires)
+
+| Composant | Version requise |
+|---|---|
+| JDK | **17** (File > Project Structure > SDK Location > Gradle JDK) |
+| Gradle | **≥ 8.7** — wrapper fourni : 8.10.2 (`gradle/wrapper/gradle-wrapper.properties`) |
+| Android Gradle Plugin | 8.5.2 (défini dans `build.gradle.kts`) |
+| Android Studio | 2024.1+ (Jellyfish/Iguana) recommandé |
+| compileSdk / targetSdk | 34, minSdk 26 |
+
+Si le projet cloné n'a pas les scripts `gradlew`, exécutez une fois `gradle wrapper --gradle-version 8.10.2` à la racine (ou laissez Android Studio les générer via *File > Settings > Build > Gradle > Wrapper*). Erreur fréquente « Minimum supported Gradle version is 8.7 » = Gradle embarqué trop vieux : pointez Android Studio sur le wrapper du dépôt ou mettez à jour Gradle.
