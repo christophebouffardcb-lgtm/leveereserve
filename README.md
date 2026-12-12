@@ -72,6 +72,7 @@ Le workflow `.github/workflows/android-build.yml` compile l'APK debug (`assemble
   ```
   base64 -w0 app/google-services.json
   ```
+  Sans ce secret, la CI utilise le fichier factice `ci/google-services.placeholder.json` : la compilation est vérifiée, mais l'APK résultant ne pointe vers aucun projet Firebase réel.
 
 ## Lancement
 
