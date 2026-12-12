@@ -43,7 +43,7 @@ Note : l'import lit les fichiers CSV et Excel (.xlsx). Un PDF déposé sert d'ar
    MAPS_API_KEY=AIza...votre_cle
    ```
    La clé est injectée dans le manifeste au build via `manifestPlaceholders` (`app/build.gradle.kts`). Ne jamais la committer.
-4. Créer un client OAuth (type Android, avec l'empreinte SHA-1 de la clé de signature) et activer le scope `drive.file` — le scope `drive.file` donne accès uniquement aux fichiers créés/ouverts par l'app, ce qui suffit ici puisque l'app crée elle-même les deux dossiers.
+4. Créer un client OAuth (type Android, avec l'empreinte SHA-1 de la clé de signature) et activer le scope **`drive`** (accès complet au Drive du compte connecté) — nécessaire pour que l'app voie les fichiers déposés manuellement dans `DepotReserves` (le scope restreint `drive.file` ne voit que les fichiers créés/ouverts par l'app).
 5. Télécharger `google-services.json` et le placer dans `app/`.
 
 ## Données Firestore
@@ -57,6 +57,22 @@ statut: "A_FAIRE" | "FAIT" | "NON_FAIT" | "DEVIS",
 technicien: string, indexCompteur: string,
 dateLeve: string, commentaire: string
 ```
+
+Règles de sécurité Firestore fournies dans `firestore.rules` (collection `appareils`) — à déployer avec la Firebase CLI :
+
+```
+firebase deploy --only firestore:rules
+```
+
+## CI (GitHub Actions)
+
+Le workflow `.github/workflows/android-build.yml` compile l'APK debug (`assembleDebug`) sur chaque push sur `main` et chaque pull request. Il exige un secret de dépôt :
+
+- **`GOOGLE_SERVICES_JSON`** : contenu de `google-services.json` **encodé en base64** (Settings > Secrets and variables > Actions > New repository secret), ex. :
+  ```
+  base64 -w0 app/google-services.json
+  ```
+  Sans ce secret, la CI utilise le fichier factice `ci/google-services.placeholder.json` : la compilation est vérifiée, mais l'APK résultant ne pointe vers aucun projet Firebase réel.
 
 ## Lancement
 

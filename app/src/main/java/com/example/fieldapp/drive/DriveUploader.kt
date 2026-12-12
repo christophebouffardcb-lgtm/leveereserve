@@ -36,7 +36,8 @@ class DriveUploader(private val context: Context) {
 
     private suspend fun accessToken(): String? = withContext(Dispatchers.IO) {
         val account = GoogleSignIn.getLastSignedInAccount(context) ?: return@withContext null
-        GoogleAuthUtil.getToken(context, account.account, "oauth2:$SCOPE")
+        val accountName = account.email ?: return@withContext null
+        GoogleAuthUtil.getToken(context, accountName, "oauth2:$SCOPE")
     }
 
     private suspend fun driveFolderId(token: String, folderName: String, prefsKey: String): String =
@@ -131,7 +132,7 @@ class DriveUploader(private val context: Context) {
             append("Nom;Adresse;Latitude;Longitude;Statut;Technicien;Index compteur;Date du levé;Commentaire\n")
             appareils.forEach { a ->
                 appendLine(listOf(a.nom, a.adresse, a.latitude, a.longitude, a.statut, a.technicien, a.indexCompteur, a.dateLeve, a.commentaire)
-                    .joinToString(";") { it.replace(";", ",") })
+                    .joinToString(";") { it.toString().replace(";", ",") })
             }
         }.toByteArray(Charsets.UTF_8)
         return upload(token, folderId, "retour_techniciens_$stamp.csv", "text/csv", csv)
@@ -174,6 +175,6 @@ class DriveUploader(private val context: Context) {
         private const val KEY_RETOUR_ID = "retour_folder_id"
         const val FOLDER_DEPOT = "DepotReserves"
         const val FOLDER_RETOUR = "RetourTechniciens"
-        private const val SCOPE = "https://www.googleapis.com/auth/drive.file"
+        private const val SCOPE = "https://www.googleapis.com/auth/drive"
     }
 }

@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règle ouverte pour un outil interne : à restreindre (ex. request.auth != null
+    // + rôles) avant une mise en production avec des données sensibles.
+    match /appareils/{id} {
+      allow read, write: if true;
+    }
+  }
+}

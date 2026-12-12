@@ -18,6 +18,7 @@ import com.example.fieldapp.geo.GeofenceHelper
 import com.example.fieldapp.ui.DeviceAdapter
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.Scope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -28,6 +29,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -40,11 +42,15 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     private var googleMap: GoogleMap? = null
     private var appareils: List<com.example.fieldapp.data.Appareil> = emptyList()
 
-    private val permissionLauncher = registerForActivityResult(
+    private val foregroundPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
-        if (results.values.all { it }) startLocationAndData() else toast("Permissions localisation requises")
+        if (results.values.all { it }) requestBackgroundLocation() else toast("Permissions localisation requises")
     }
+
+    private val backgroundPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { startLocationAndData() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,13 +81,24 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             needed.add(Manifest.permission.POST_NOTIFICATIONS)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            needed.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-        }
         val missing = needed.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
-        if (missing.isEmpty()) startLocationAndData() else permissionLauncher.launch(missing.toTypedArray())
+        if (missing.isEmpty()) requestBackgroundLocation() else foregroundPermissionLauncher.launch(missing.toTypedArray())
+    }
+
+    private fun requestBackgroundLocation() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startLocationAndData()
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            startLocationAndData()
+        } else {
+            backgroundPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
     }
 
     private fun startLocationAndData() {
@@ -136,7 +153,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun signInGoogle() {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .requestScopes(com.google.android.gms.common.Scopes("https://www.googleapis.com/auth/drive.file"))
+            .requestScopes(Scope("https://www.googleapis.com/auth/drive"))
             .build()
         val client = GoogleSignIn.getClient(this, gso)
         startActivityForResult(client.signInIntent, RC_SIGN_IN)
@@ -180,11 +197,6 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-
-    override fun onDestroy() {
-        super.onDestroy()
-        geofenceHelper.clear()
-    }
 
     companion object {
         private const val RC_SIGN_IN = 1002
