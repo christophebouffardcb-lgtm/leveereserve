@@ -174,6 +174,6 @@ class DriveUploader(private val context: Context) {
         private const val KEY_RETOUR_ID = "retour_folder_id"
         const val FOLDER_DEPOT = "DepotReserves"
         const val FOLDER_RETOUR = "RetourTechniciens"
-        private const val SCOPE = "https://www.googleapis.com/auth/drive.file"
+        private const val SCOPE = "https://www.googleapis.com/auth/drive"
     }
 }

@@ -43,7 +43,7 @@ Note : l'import lit les fichiers CSV et Excel (.xlsx). Un PDF déposé sert d'ar
    MAPS_API_KEY=AIza...votre_cle
    ```
    La clé est injectée dans le manifeste au build via `manifestPlaceholders` (`app/build.gradle.kts`). Ne jamais la committer.
-4. Créer un client OAuth (type Android, avec l'empreinte SHA-1 de la clé de signature) et activer le scope `drive.file` — le scope `drive.file` donne accès uniquement aux fichiers créés/ouverts par l'app, ce qui suffit ici puisque l'app crée elle-même les deux dossiers.
+4. Créer un client OAuth (type Android, avec l'empreinte SHA-1 de la clé de signature) et activer le scope **`drive`** (accès complet au Drive du compte connecté) — nécessaire pour que l'app voie les fichiers déposés manuellement dans `DepotReserves` (le scope restreint `drive.file` ne voit que les fichiers créés/ouverts par l'app).
 5. Télécharger `google-services.json` et le placer dans `app/`.
 
 ## Données Firestore

@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun signInGoogle() {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .requestScopes(com.google.android.gms.common.Scopes("https://www.googleapis.com/auth/drive.file"))
+            .requestScopes(com.google.android.gms.common.Scopes("https://www.googleapis.com/auth/drive"))
             .build()
         val client = GoogleSignIn.getClient(this, gso)
         startActivityForResult(client.signInIntent, RC_SIGN_IN)
