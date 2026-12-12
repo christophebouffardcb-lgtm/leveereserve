@@ -64,6 +64,15 @@ Règles de sécurité Firestore fournies dans `firestore.rules` (collection `app
 firebase deploy --only firestore:rules
 ```
 
+## CI (GitHub Actions)
+
+Le workflow `.github/workflows/android-build.yml` compile l'APK debug (`assembleDebug`) sur chaque push sur `main` et chaque pull request. Il exige un secret de dépôt :
+
+- **`GOOGLE_SERVICES_JSON`** : contenu de `google-services.json` **encodé en base64** (Settings > Secrets and variables > Actions > New repository secret), ex. :
+  ```
+  base64 -w0 app/google-services.json
+  ```
+
 ## Lancement
 
 Ouvrir le projet dans Android Studio, synchroniser Gradle, puis Run sur un appareil/émulateur avec les permissions localisation accordées.
