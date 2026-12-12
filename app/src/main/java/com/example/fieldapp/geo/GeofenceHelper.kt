@@ -37,7 +37,7 @@ class GeofenceHelper(private val context: Context) {
             Log.w(TAG, "Permission localisation manquante, geofences non mises à jour")
             return
         }
-        client.removeAllGeofences(pendingIntent).addOnCompleteListener {
+        client.removeGeofences(pendingIntent).addOnCompleteListener {
             val geofences = appareils
                 .filter { it.reserveStatus != ReserveStatus.FAIT }
                 .map { appareil ->
@@ -60,7 +60,7 @@ class GeofenceHelper(private val context: Context) {
     }
 
     fun clear() {
-        client.removeAllGeofences(pendingIntent)
+        client.removeGeofences(pendingIntent)
     }
 
     private fun persistNames(appareils: List<Appareil>) {

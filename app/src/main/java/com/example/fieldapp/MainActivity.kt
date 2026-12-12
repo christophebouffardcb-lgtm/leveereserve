@@ -18,6 +18,7 @@ import com.example.fieldapp.geo.GeofenceHelper
 import com.example.fieldapp.ui.DeviceAdapter
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.Scope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -28,6 +29,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -151,7 +153,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun signInGoogle() {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .requestScopes(com.google.android.gms.common.Scopes("https://www.googleapis.com/auth/drive"))
+            .requestScopes(Scope("https://www.googleapis.com/auth/drive"))
             .build()
         val client = GoogleSignIn.getClient(this, gso)
         startActivityForResult(client.signInIntent, RC_SIGN_IN)

@@ -58,7 +58,7 @@ class ReserveImporter(
         }
     }
 
-    private fun cellValue(cell: org.apache.poi.ss.cell.Cell?): String {
+    private fun cellValue(cell: org.apache.poi.ss.usermodel.Cell?): String {
         if (cell == null) return ""
         return when (cell.cellType) {
             CellType.NUMERIC -> {
