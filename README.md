@@ -58,6 +58,12 @@ technicien: string, indexCompteur: string,
 dateLeve: string, commentaire: string
 ```
 
+Règles de sécurité Firestore fournies dans `firestore.rules` (collection `appareils`) — à déployer avec la Firebase CLI :
+
+```
+firebase deploy --only firestore:rules
+```
+
 ## Lancement
 
 Ouvrir le projet dans Android Studio, synchroniser Gradle, puis Run sur un appareil/émulateur avec les permissions localisation accordées.

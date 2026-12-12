@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.content.edit
 import com.example.fieldapp.data.Appareil
 import com.example.fieldapp.data.ReserveStatus
 import com.google.android.gms.location.Geofence
@@ -29,6 +30,7 @@ class GeofenceHelper(private val context: Context) {
     }
 
     fun refreshGeofences(appareils: List<Appareil>, radiusMeters: Float = DEFAULT_RADIUS) {
+        persistNames(appareils)
         if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -61,9 +63,18 @@ class GeofenceHelper(private val context: Context) {
         client.removeAllGeofences(pendingIntent)
     }
 
+    private fun persistNames(appareils: List<Appareil>) {
+        val json = org.json.JSONObject()
+        appareils.forEach { json.put(it.id, it.nom) }
+        context.getSharedPreferences(PREFS_NAMES, Context.MODE_PRIVATE)
+            .edit { putString(KEY_NAMES, json.toString()) }
+    }
+
     companion object {
         const val ACTION_GEOFENCE = "com.example.fieldapp.ACTION_GEOFENCE"
         const val DEFAULT_RADIUS = 200f
+        const val PREFS_NAMES = "geofence_names"
+        const val KEY_NAMES = "noms"
         private const val TAG = "GeofenceHelper"
     }
 }
